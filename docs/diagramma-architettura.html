@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architettura — La Tenda del Padre Nostro APS</title>
+<style>
+:root {
+  --bg:#fff;--text:#1a1a18;--text2:#5F5E5A;--text3:#888780;
+  --border:#E8E6DF;--surface:#F7F6F1;--surface2:#EFEDE6;
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#1c1c1a;--text:#e8e6de;--text2:#a8a69f;--text3:#6e6c66;--border:#2e2e2b;--surface:#242420;--surface2:#2e2e2b}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);padding:32px 24px 64px;max-width:1140px;margin:0 auto;line-height:1.6}
+h1{font-size:22px;font-weight:500;margin-bottom:4px}
+h2{font-size:15px;font-weight:500;margin:32px 0 12px;text-transform:uppercase;letter-spacing:.05em;color:var(--text3)}
+.meta{font-size:13px;color:var(--text3);margin-bottom:28px}
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+/* Pipeline */
+.pipeline{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:8px}
+.pn{font-size:12px;font-weight:500;padding:6px 12px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text);white-space:nowrap}
+.pn.ai{background:#EEEDFE;border-color:#AFA9EC;color:#3C3489}
+.pn.ok{background:#EAF3DE;border-color:#97C459;color:#27500A}
+.pa{color:var(--text3);font-size:14px;padding:0 2px}
+.pipe-label{font-size:11px;color:var(--text3);margin-top:8px;width:100%}
+
+/* Category sections */
+.cat{margin-bottom:20px}
+.cat-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.cat-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cat-name{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text2)}
+.cat-cost{font-size:12px;font-weight:500;margin-left:auto;color:var(--text3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+
+/* Component cards */
+.card{border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg);border-left-width:3px}
+.card-name{font-size:14px;font-weight:500;color:var(--text);margin-bottom:5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.card-desc{font-size:12px;color:var(--text2);line-height:1.55;margin-bottom:8px}
+.card-conn{font-size:11px;color:var(--text3);margin-bottom:7px;font-style:italic}
+.cost{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:6px}
+.cost-free{background:#EAF3DE;color:#27500A}
+.cost-paid{background:#FAEEDA;color:#633806}
+.cost-var{background:#E6F1FB;color:#0C447C}
+
+/* Colors per category */
+.c-dev .card{border-left-color:#639922}
+.c-host .card{border-left-color:#185FA5}
+.c-data .card{border-left-color:#534AB7}
+.c-pay .card{border-left-color:#BA7517}
+.c-email .card{border-left-color:#0F6E56}
+.c-media .card{border-left-color:#D85A30}
+.c-sec .card{border-left-color:#993C1D}
+
+/* Tags */
+.t-oss{background:#EAF3DE;color:#27500A}
+.t-ai{background:#EEEDFE;color:#3C3489}
+.t-saas{background:#E6F1FB;color:#0C447C}
+.t-auto{background:#FAEEDA;color:#633806}
+
+/* Connections */
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px}
+th{text-align:left;padding:9px 12px;background:var(--surface);color:var(--text);font-weight:500;border-bottom:2px solid var(--border);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+td:first-child{font-weight:500;color:var(--text);white-space:nowrap}
+
+/* Cost phases */
+.phases{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:4px}
+.phase{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.phase-num{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px}
+.phase-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.phase-cost{font-size:20px;font-weight:500;color:var(--text);margin-bottom:8px}
+.phase-items{font-size:11px;color:var(--text2);line-height:1.8}
+.phase-items li{list-style:none;padding-left:12px;position:relative}
+.phase-items li::before{content:'·';position:absolute;left:0;color:var(--text3)}
+</style>
+</head>
+<body>
+
+<h1>Architettura sistema — La Tenda del Padre Nostro APS</h1>
+<p class="meta">Diagramma componenti, connessioni e costi · v1.0 · Maggio 2026</p>
+
+<h2>Pipeline di deployment</h2>
+<div class="pipeline">
+  <div class="pn">Operatore</div><div class="pa">→</div>
+  <div class="pn ok">GitHub push</div><div class="pa">→</div>
+  <div class="pn ok">GitHub Actions</div><div class="pa">→</div>
+  <div class="pn ai">Agenti Claude</div><div class="pa">→</div>
+  <div class="pn ok">Build Astro</div><div class="pa">→</div>
+  <div class="pn ok">Test + ZAP scan</div><div class="pa">→</div>
+  <div class="pn ok">FTP deploy</div><div class="pa">→</div>
+  <div class="pn">Aruba</div><div class="pa">→</div>
+  <div class="pn">Visitatore</div>
+  <div class="pipe-label">Ogni gate fallito blocca il passaggio al livello successivo. Notifica Telegram a ogni esito.</div>
+</div>
+
+<div class="divider"></div>
+<h2>Componenti per categoria</h2>
+
+<!-- SVILUPPO & CI/CD -->
+<div class="cat c-dev">
+  <div class="cat-head">
+    <div class="cat-dot" style="background:#639922"></div>
+    <span class="cat-name">Sviluppo & CI/CD</span>
+    <span class="cat-cost">~€3/mese totale</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-name">GitHub <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Version control. Branch main = produzione, preview = staging. Secret management, Dependabot, secret scanning inclusi.</div>
+      <div class="card-conn">→ GitHub Actions, Aruba (FTP), Netlify</div>
+      <span class="cost cost-free">€0 / mese</span>
+    </div>
+    <div class="card">
+      <div class="card-name">GitHub Actions <span class="tag t-auto">Auto</span></div>
+      <div class="card-desc">Orchestra l'intero pipeline: chiama gli agenti AI, lancia build e test, esegue scan sicurezza, deploya via FTP, aggiorna documentazione.</div>
+      <div class="card-conn">→ tutti i componenti</div>
+      <span class="cost cost-free">€0 (2000 min/mese)</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Astro 4 <span class="tag t-oss">OSS</span></div>
+      <div class="card-desc">Static site generator. Genera HTML/CSS/JS puro a build time. Zero runtime server su Aruba. Legge JSON dagli agenti AI via content collections.</div>
+      <div class="card-conn">Legge: JSON Claude → Scrive: dist/ su Aruba</div>
+      <span class="cost cost-free">€0</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Claude API <span class="tag t-ai">AI</span></div>
+      <div class="card-desc">4 agenti: Contenuto (testi sito), Immagini (alt-text foto DJI), QA Testi (valida coerenza), Documentazione (aggiorna CHANGELOG, RUNBOOK). Model: claude-sonnet-4-6.</div>
+      <div class="card-conn">Legge: file progetto → Scrive: JSON contenuto, docs/</div>
+      <span class="cost cost-paid">~€3 / mese</span>
+    </div>
+  </div>
+</div>
+
+<!-- HOSTING -->
+<div class="cat c-host" style="margin-top:18px">
+  <div class="cat-head">
+    <div class="cat-dot" style="background:#185FA5"></div>
+    <span class="cat-name">Hosting & Infrastruttura</span>
+    <span class="cat-cost">€3-5/mese</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-name">Aruba Shared Hosting <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Serve file statici HTML/CSS/JS. Nessun PHP o Node.js richiesto. Supporta .htaccess, SSL incluso, FTP/SFTP. Piano base sufficiente per tutta l'architettura.</div>
+      <div class="card-conn">Riceve: dist/ da GitHub Actions via FTP</div>
+      <span class="cost cost-paid">€3-5 / mese</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Cloudflare <span class="tag t-saas">SaaS</span> <span class="tag t-auto" style="background:#F1EFE8;color:#444441">opzionale</span></div>
+      <div class="card-desc">CDN globale davanti ad Aruba. Cache statica, protezione DDoS, HTTPS forzato, WAF base. Si aggiunge cambiando solo i nameserver DNS, senza toccare Aruba.</div>
+      <div class="card-conn">Si interpone tra: DNS → Aruba</div>
+      <span class="cost cost-free">€0 (piano free)</span>
+    </div>
+  </div>
+</div>
+
+<!-- DATABASE & BACKEND -->
+<div class="cat c-data" style="margin-top:18px">
+  <div class="cat-head">
+    <div class="cat-dot" style="background:#534AB7"></div>
+    <span class="cat-name">Database & Backend</span>
+    <span class="cat-cost">€0 → €25/mese</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-name">Supabase PostgreSQL <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Database relazionale con crittografia at rest e in transit. Region: eu-central-1 (Francoforte, UE). Tabelle: consensi, iscritti_newsletter, eventi, registrazioni, audit_log.</div>
+      <div class="card-conn">← Astro browser (anon key + RLS) ← Edge Functions</div>
+      <span class="cost cost-free">€0 free → €25 Pro</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Supabase Auth <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Autenticazione per area riservata (volontari, famiglie ospiti). Email magic link, nessuna password da gestire. Row Level Security per isolare i dati per utente.</div>
+      <div class="card-conn">→ pagine protette Astro, Supabase DB</div>
+      <span class="cost cost-free">Incluso in Supabase</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Supabase Edge Functions <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Logica server per: verifica webhook Stripe (con firma crittografica), generazione pass wallet, trigger email transazionali. Runtime: Deno, isolato e sicuro.</div>
+      <div class="card-conn">← Stripe webhook → Brevo, PassKit, Supabase DB</div>
+      <span class="cost cost-paid">Incluso in Supabase Pro</span>
+    </div>
+  </div>
+</div>
+
+<!-- PAGAMENTI -->
+<div class="cat c-pay" style="margin-top:18px">
+  <div class="cat-head">
+    <div class="cat-dot" style="background:#BA7517"></div>
+    <span class="cat-name">Pagamenti & Shop</span>
+    <span class="cat-cost">€20/mese + commissioni</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-name">Stripe <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Carta di credito/debito, Apple Pay, Google Pay, SEPA, PayPal. PCI DSS Level 1. Donazioni one-off e ricorrenti (Stripe Billing). Nonprofit rate disponibile su richiesta.</div>
+      <div class="card-conn">← Astro (Checkout redirect) → Supabase (webhook)</div>
+      <span class="cost cost-var">1.5% + €0.25 / tx</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Snipcart <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Carrello e-commerce per prodotti artigianali dai laboratori. Si integra in Astro con 2 righe di JS. Gestisce inventory, checkout, ordini. Catalogo immagini da Cloudinary.</div>
+      <div class="card-conn">← Cloudinary (foto prodotti) → Stripe (pagamento)</div>
+      <span class="cost cost-paid">€20 / mese</span>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL & NEWSLETTER -->
+<div class="cat c-email" style="margin-top:18px">
+  <div class="cat-head">
+    <div class="cat-dot" style="background:#0F6E56"></div>
+    <span class="cat-name">Email & Newsletter</span>
+    <span class="cat-cost">€0</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-name">Brevo <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Email transazionali (conferma iscrizione, evento, donazione) + campagne newsletter periodiche. Double opt-in automatico. DPA GDPR incluso. Server UE. 4 liste: generale, famiglie, donatori, volontari.</div>
+      <div class="card-conn">← Supabase Edge Functions, GitHub Actions → email utenti</div>
+      <span class="cost cost-free">€0 (300 email/giorno)</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Telegram Bot <span class="tag t-auto">Auto</span></div>
+      <div class="card-desc">Notifiche operative per l'operatore: deploy riuscito/fallito con link e commit hash, alert sicurezza settimanale, sito down da UptimeRobot, aggiornamenti dipendenze disponibili.</div>
+      <div class="card-conn">← GitHub Actions, UptimeRobot</div>
+      <span class="cost cost-free">€0</span>
+    </div>
+  </div>
+</div>
+
+<!-- ASSET & MEDIA -->
+<div class="cat c-media" style="margin-top:18px">
+  <div class="cat-head">
+    <div class="cat-dot" style="background:#D85A30"></div>
+    <span class="cat-name">Asset, Media & Servizi Esterni</span>
+    <span class="cat-cost">€0 → €20/mese (PassKit)</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-name">Cloudinary <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">DAM (Digital Asset Manager): foto attività, locandine eventi, catalogo shop, brand assets. Ottimizzazione automatica WebP, resize, lazy load. Cartelle: foto-attivita/, locandine/, catalogo-shop/, brand/.</div>
+      <div class="card-conn">← Operatore (upload) → Astro, Brevo, Snipcart, agente AI</div>
+      <span class="cost cost-free">€0 (25GB free)</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Google Maps JS API <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Mappa sede associazione e location eventi. Client-side puro, nessun backend. Chiave API limitata al dominio del sito dalla Google Cloud Console.</div>
+      <div class="card-conn">← Astro (client-side, browser)</div>
+      <span class="cost cost-free">€0 (free tier)</span>
+    </div>
+    <div class="card">
+      <div class="card-name">PassKit <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Genera e distribuisce pass Apple Wallet e Google Wallet per eventi. Aggiorna automaticamente il pass sul telefono dell'utente se l'evento cambia (orario, luogo). Nessun Apple Dev account richiesto.</div>
+      <div class="card-conn">← Supabase Edge Function (post-registrazione evento)</div>
+      <span class="cost cost-paid">€20 / mese</span>
+    </div>
+  </div>
+</div>
+
+<!-- SICUREZZA & MONITORING -->
+<div class="cat c-sec" style="margin-top:18px">
+  <div class="cat-head">
+    <div class="cat-dot" style="background:#993C1D"></div>
+    <span class="cat-name">Sicurezza & Monitoring</span>
+    <span class="cat-cost">€0</span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-name">OWASP ZAP <span class="tag t-oss">OSS</span></div>
+      <div class="card-desc">Scansione sicurezza passiva ad ogni deploy su ambiente staging. Blocca il passaggio a produzione se rileva vulnerabilità HIGH o CRITICAL. Report HTML salvato come artifact GitHub.</div>
+      <div class="card-conn">Scansiona: staging Aruba prima di ogni deploy prod</div>
+      <span class="cost cost-free">€0</span>
+    </div>
+    <div class="card">
+      <div class="card-name">UptimeRobot <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">Controllo HTTP ogni 5 minuti. Alert immediato via email e Telegram se il sito non risponde. Status page pubblica opzionale per trasparenza verso l'associazione.</div>
+      <div class="card-conn">Monitora: Aruba prod → Alert: email + Telegram Bot</div>
+      <span class="cost cost-free">€0 (fino a 50 monitor)</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Dependabot <span class="tag t-saas">SaaS</span></div>
+      <div class="card-desc">PR automatica per aggiornamenti dipendenze npm con patch di sicurezza. Auto-merge se solo patch + tutti i test verdi. Alert su vulnerabilità note (CVE).</div>
+      <div class="card-conn">Integrato in GitHub, zero configurazione aggiuntiva</div>
+      <span class="cost cost-free">€0 (incluso GitHub Free)</span>
+    </div>
+    <div class="card">
+      <div class="card-name">Lighthouse CI <span class="tag t-oss">OSS</span></div>
+      <div class="card-desc">Gate automatico su ogni PR: Performance ≥ 90, Accessibility ≥ 90, SEO ≥ 90. Blocca il merge se sotto soglia. Report dettagliato in commento sulla PR.</div>
+      <div class="card-conn">Gira su: staging Aruba via GitHub Actions</div>
+      <span class="cost cost-free">€0</span>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CONNECTIONS -->
+<h2>Matrice delle connessioni</h2>
+<table>
+<thead><tr><th>Componente</th><th>Riceve dati da</th><th>Invia dati a</th><th>Protocollo</th></tr></thead>
+<tbody>
+<tr><td>GitHub Actions</td><td>GitHub (push, PR, cron)</td><td>Aruba FTP, Claude API, Brevo, Telegram</td><td>API HTTPS, FTP/SFTP</td></tr>
+<tr><td>Claude API</td><td>File progetto via Actions</td><td>JSON contenuto → Actions → Astro</td><td>HTTPS REST</td></tr>
+<tr><td>Astro (browser)</td><td>HTML/CSS/JS da Aruba</td><td>Supabase (form), Stripe (checkout), Google Maps</td><td>HTTPS REST, JS API</td></tr>
+<tr><td>Supabase DB</td><td>Astro browser (anon key + RLS), Edge Functions (service role)</td><td>Edge Functions, Auth</td><td>PostgreSQL, REST, Realtime WS</td></tr>
+<tr><td>Supabase Edge Functions</td><td>Stripe webhook (firmato), chiamate Astro</td><td>Brevo (email), PassKit (pass), Supabase DB</td><td>HTTPS REST</td></tr>
+<tr><td>Stripe</td><td>Astro browser (Checkout JS)</td><td>Supabase Edge Function (webhook HTTPS firmato)</td><td>HTTPS, webhook con firma HMAC</td></tr>
+<tr><td>Snipcart</td><td>Astro (data attributes HTML), Cloudinary (immagini)</td><td>Stripe (pagamento), email ordine</td><td>HTTPS JS API</td></tr>
+<tr><td>Brevo</td><td>Supabase Edge Functions, GitHub Actions (newsletter)</td><td>Email utenti (SMTP), Supabase (sync disiscrizioni)</td><td>HTTPS REST API</td></tr>
+<tr><td>Cloudinary</td><td>Operatore (upload manuale o script)</td><td>Astro, Brevo, Snipcart (CDN HTTPS)</td><td>HTTPS CDN, REST API</td></tr>
+<tr><td>PassKit</td><td>Supabase Edge Function (post-registrazione)</td><td>Apple Wallet, Google Wallet (push aggiornamenti)</td><td>HTTPS REST, APNS/FCM</td></tr>
+<tr><td>UptimeRobot</td><td>Aruba (HTTP polling ogni 5 min)</td><td>Email operatore, Telegram Bot</td><td>HTTP/HTTPS polling</td></tr>
+</tbody>
+</table>
+
+<div class="divider"></div>
+
+<!-- COST PHASES -->
+<h2>Costi per fase di implementazione</h2>
+<div class="phases">
+  <div class="phase">
+    <div class="phase-num">Fase 1 — Ora</div>
+    <div class="phase-name">Sito base + Newsletter</div>
+    <div class="phase-cost">~€8/mese</div>
+    <ul class="phase-items">
+      <li>Aruba €3-5</li>
+      <li>Claude API ~€3</li>
+      <li>GitHub, Astro, Brevo, Cloudinary, UptimeRobot €0</li>
+    </ul>
+  </div>
+  <div class="phase">
+    <div class="phase-num">Fase 2 — 2-3 mesi</div>
+    <div class="phase-name">Donazioni + Contatti</div>
+    <div class="phase-cost">~€10/mese + tx</div>
+    <ul class="phase-items">
+      <li>+ Stripe (solo commissioni)</li>
+      <li>+ Supabase Free €0</li>
+      <li>+ Google Maps €0</li>
+    </ul>
+  </div>
+  <div class="phase">
+    <div class="phase-num">Fase 3 — 4-6 mesi</div>
+    <div class="phase-name">Gestione eventi</div>
+    <div class="phase-cost">~€35/mese + tx</div>
+    <ul class="phase-items">
+      <li>+ Supabase Pro €25</li>
+      <li>Registrazioni, email auto, webhook Stripe</li>
+    </ul>
+  </div>
+  <div class="phase">
+    <div class="phase-num">Fase 4 — 6-12 mesi</div>
+    <div class="phase-name">Wallet pass + Area riservata</div>
+    <div class="phase-cost">~€55/mese + tx</div>
+    <ul class="phase-items">
+      <li>+ PassKit €20</li>
+      <li>Apple Wallet, Google Wallet, push aggiornamenti</li>
+    </ul>
+  </div>
+  <div class="phase">
+    <div class="phase-num">Fase 5 — Anno 2</div>
+    <div class="phase-name">Shop online</div>
+    <div class="phase-cost">~€75/mese + tx</div>
+    <ul class="phase-items">
+      <li>+ Snipcart €20</li>
+      <li>Catalogo, carrello, inventory, ordini</li>
+    </ul>
+  </div>
+</div>
+
+</body>
+</html>
